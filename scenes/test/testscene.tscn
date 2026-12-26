@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://c4b4b0l7etw83"]
+
+[ext_resource type="Script" uid="uid://cxa16vmmkyvlb" path="res://scenes/test/Testscene.cs" id="1_3v5is"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_e821w"]
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_vawjx"]
+
+[node name="testscene" type="Node3D" unique_id=1813004402]
+script = ExtResource("1_3v5is")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1909619366]
+transform = Transform3D(9.225, 0, 0, 0, 9.225, 0, 0, 0, 9.225, 0, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=272394966]
+mesh = SubResource("PlaneMesh_e821w")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1034046537]
+shape = SubResource("WorldBoundaryShape3D_vawjx")

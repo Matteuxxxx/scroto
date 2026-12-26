@@ -1,0 +1,183 @@
+[gd_scene format=3 uid="uid://h7o06pewo8tx"]
+
+[ext_resource type="Script" uid="uid://bs5kc2rxqala5" path="res://scenes/intra/Intra.cs" id="1_d0vk0"]
+[ext_resource type="Texture2D" uid="uid://b3k0eneihvyft" path="res://data/textures/menubackgorund.jpg" id="1_satao"]
+[ext_resource type="FontFile" uid="uid://krpnkmew41n" path="res://data/fonts/429-font.otf" id="2_d0vk0"]
+[ext_resource type="Texture2D" uid="uid://btvqmp1lq2ppe" path="res://data/textures/button.png" id="4_e821w"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_ief5u"]
+font = ExtResource("2_d0vk0")
+font_size = 32
+font_color = Color(0.53515625, 0.53515625, 0.53515625, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_1gkkg"]
+font = ExtResource("2_d0vk0")
+font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_e821w"]
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_ief5u"]
+
+[node name="intra" type="Node2D" unique_id=1886632222]
+script = ExtResource("1_d0vk0")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=687011283]
+offset_left = 4.0
+offset_right = 1281.0
+offset_bottom = 717.0
+texture = ExtResource("1_satao")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="." unique_id=635528304]
+offset_left = 548.0
+offset_top = 631.0
+offset_right = 784.0
+offset_bottom = 712.0
+text = "00:00
+01/01/2000"
+label_settings = SubResource("LabelSettings_ief5u")
+horizontal_alignment = 1
+
+[node name="Usr" type="Label" parent="." unique_id=1699746095]
+offset_left = 34.0
+offset_top = 652.0
+offset_right = 270.0
+offset_bottom = 691.0
+text = "username"
+label_settings = SubResource("LabelSettings_1gkkg")
+horizontal_alignment = 1
+
+[node name="lab" type="Label" parent="." unique_id=1935176597]
+offset_left = 34.0
+offset_top = 27.0
+offset_right = 691.0
+offset_bottom = 66.0
+text = "scegli il robo da usare o caricalo tu boh"
+label_settings = SubResource("LabelSettings_1gkkg")
+horizontal_alignment = 1
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1914345031]
+offset_left = 784.0
+offset_top = 66.0
+offset_right = 1179.0
+offset_bottom = 578.0
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=2117063605]
+handle_input_locally = false
+size = Vector2i(395, 512)
+render_target_update_mode = 4
+
+[node name="Node3D" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=1989590597]
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=715194175]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -1.869)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport/Node3D/Camera3D" unique_id=1511365641]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="SubViewportContainer/SubViewport/Node3D" unique_id=1110368772]
+transform = Transform3D(9.225, 0, 0, 0, 9.225, 0, 0, 0, 9.225, 0, -1.0267007, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Node3D/StaticBody3D" unique_id=659424759]
+mesh = SubResource("PlaneMesh_e821w")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/Node3D/StaticBody3D" unique_id=172419865]
+shape = SubResource("WorldBoundaryShape3D_ief5u")
+
+[node name="caps" type="TextureButton" parent="." unique_id=2074868547]
+offset_left = 34.0
+offset_top = 89.0
+offset_right = 412.0
+offset_bottom = 183.0
+texture_normal = ExtResource("4_e821w")
+
+[node name="Usr" type="Label" parent="caps" unique_id=600508934]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.071428575
+anchor_top = -6.6595745
+anchor_right = 0.071428575
+anchor_bottom = -6.6595745
+offset_left = 34.0
+offset_top = 652.0
+offset_right = 270.0
+offset_bottom = 691.0
+text = "capsulw"
+label_settings = SubResource("LabelSettings_1gkkg")
+horizontal_alignment = 1
+
+[node name="load" type="TextureButton" parent="." unique_id=695917639]
+offset_left = 34.0
+offset_top = 210.0
+offset_right = 412.0
+offset_bottom = 304.0
+texture_normal = ExtResource("4_e821w")
+
+[node name="Usr" type="Label" parent="load" unique_id=1507706097]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.071428575
+anchor_top = -6.6595745
+anchor_right = 0.071428575
+anchor_bottom = -6.6595745
+offset_left = 34.0
+offset_top = 652.0
+offset_right = 270.0
+offset_bottom = 691.0
+text = "caricw"
+label_settings = SubResource("LabelSettings_1gkkg")
+horizontal_alignment = 1
+
+[node name="load2" type="TextureButton" parent="." unique_id=1783796856]
+offset_left = 270.0
+offset_top = 482.0
+offset_right = 648.0
+offset_bottom = 576.0
+texture_normal = ExtResource("4_e821w")
+
+[node name="Usr" type="Label" parent="load2" unique_id=1822447591]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.071428575
+anchor_top = -6.6595745
+anchor_right = 0.071428575
+anchor_bottom = -6.6595745
+offset_left = 34.0
+offset_top = 652.0
+offset_right = 270.0
+offset_bottom = 691.0
+text = "start"
+label_settings = SubResource("LabelSettings_1gkkg")
+horizontal_alignment = 1
+
+[node name="FileDialog" type="FileDialog" parent="." unique_id=1504520631]
+oversampling_override = 1.0
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.glb", "*.gltf")
+
+[node name="VSlider" type="VSlider" parent="." unique_id=554565359]
+offset_left = 1117.0
+offset_top = 79.0
+offset_right = 1314.0
+offset_bottom = 568.0
+min_value = 0.1
+step = 0.1
+value = 1.1
+
+[node name="HSlider" type="HSlider" parent="." unique_id=905982592]
+offset_left = 806.0
+offset_top = 615.0
+offset_right = 1157.0
+offset_bottom = 645.0
+max_value = 360.0
+
+[node name="Label2" type="Label" parent="." unique_id=478235789]
+offset_left = 85.0
+offset_top = 385.0
+offset_right = 321.0
+offset_bottom = 466.0
+text = "00:00
+01/01/2000"
+label_settings = SubResource("LabelSettings_ief5u")
+horizontal_alignment = 1

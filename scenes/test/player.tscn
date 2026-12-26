@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://c8ows00771bn"]
+
+[ext_resource type="Script" uid="uid://wq5jg8x0q0l8" path="res://Player.cs" id="1_0xn31"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1gkkg"]
+radius = 0.31445313
+height = 1.3173828
+
+[node name="Player" type="CharacterBody3D" unique_id=1505846340]
+script = ExtResource("1_0xn31")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2131541590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.70804274, 0)
+shape = SubResource("CapsuleShape3D_1gkkg")
+
+[node name="Camera3D" type="Camera3D" parent="CollisionShape3D" unique_id=2062725923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0010102391, 0.27619445, 0.2959905)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="CollisionShape3D/Camera3D" unique_id=2021455279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0010102391, -0.20432931, -0.2959905)
+omni_range = 2.2344275
+
+[node name="Label3D" type="Label3D" parent="." unique_id=1388863298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5902101, 0)
+billboard = 1
+text = "usenrame"

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://w5jvshddli27"]
+
+[ext_resource type="Script" uid="uid://di0b8u0wm7p6v" path="res://SteamManager.cs" id="1_3bjle"]
+[ext_resource type="PackedScene" uid="uid://c8ows00771bn" path="res://scenes/test/player.tscn" id="2_ajdqi"]
+
+[node name="Node2" type="Node" unique_id=1874541462]
+script = ExtResource("1_3bjle")
+PlayerScene = ExtResource("2_ajdqi")

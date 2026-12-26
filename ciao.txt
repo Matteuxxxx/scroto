@@ -1,0 +1,86 @@
+if (session == null || string.IsNullOrEmpty(session.ModelPaths[0])) return;
+
+		var collisionParent = GetNodeOrNull<Node3D>("CollisionShape3D");
+		if (collisionParent == null) return;
+
+		string path = session.ModelPaths[0];
+		var steam = GetNode<SteamManager>("/root/SteamManager");
+		byte[] bytes = steam.GetModel(SteamId, out float scale, out float yrot);
+		if (bytes == null) return;                       // no model: keep the capsule
+		var doc = new GltfDocument();
+		var state = new GltfState();
+		if (doc.AppendFromBuffer(bytes, "", state) != Error.Ok) return;
+		var model = doc.GenerateScene(state) as Node3D;
+		if (model == null) return;
+
+		// remove the previous preview (capsule or old model)
+		body?.QueueFree();
+
+		// wrap in `body` so your mouse rotation in _Input works on it too
+		body = new StaticBody3D();
+		body.AddChild(model);
+		collisionParent.AddChild(body); // must be in the tree BEFORE using GlobalTransform
+		_model = model;
+
+		// Applica SOLO il layer 2 a tutte le mesh/visual instance del modello caricato
+		if (IsLocal) SetModelLayer2(model);
+
+		// merged AABB in the model's own space
+		Aabb total = default; bool first = true;
+		var inv = model.GlobalTransform.AffineInverse();
+		foreach (var n in model.FindChildren("*", "MeshInstance3D", true, false))
+		{
+			if (n is not MeshInstance3D mi) continue;
+			var box = (inv * mi.GlobalTransform) * mi.GetAabb();
+			total = first ? box : total.Merge(box);
+			first = false;
+		}
+		if (first || total.Size.Y < 0.0001f) return;
+		
+		_norm = session.Norm / total.Size.Y;
+		
+		_yrot = yrot;
+		model.Scale = Vector3.One * _norm * scale;
+		if (model != null) model.Rotation = new Vector3(0, _yrot, 0);
+		model.Position = -(total.Position + total.Size / 2) * _norm;
+
+
+		var dialog = new FileDialog
+		{
+			FileMode = FileDialog.FileModeEnum.OpenFile,
+			Access = FileDialog.AccessEnum.Filesystem,
+			Filters = new[] { "*.glb" }
+		};
+		AddChild(dialog);
+		Input.MouseMode = Input.MouseModeEnum.Visible;
+
+		for (int i = 0; i < session.ModelPaths.Length; i++)
+		{
+			while (string.IsNullOrEmpty(session.ModelPaths[i]))
+			{
+				var choice = new TaskCompletionSource<string>();
+				void OnSelected(string p) => choice.TrySetResult(p);
+				void OnCanceled() => choice.TrySetResult("");
+				dialog.FileSelected += OnSelected;
+				dialog.Canceled += OnCanceled;
+
+				dialog.Title = $"Choose model {i + 1} of 3";
+				dialog.PopupCentered(new Vector2I(800, 600));
+				string path = await choice.Task;
+
+				dialog.FileSelected -= OnSelected;
+				dialog.Canceled -= OnCanceled;
+
+				var test = path == "" ? null : ModelUtils.Load(path);
+				if (test != null)
+				{
+					session.ModelPaths[i] = path;
+					test.Free();
+				}
+				// wait a frame so the dialog can close before reopening
+				await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+			}
+		}
+
+		dialog.QueueFree();
+		Input.MouseMode = Input.MouseModeEnum.Captured;

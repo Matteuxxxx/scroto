@@ -1,0 +1,102 @@
+[gd_scene format=3 uid="uid://bn851btjxixs6"]
+
+[ext_resource type="Script" uid="uid://dwkf1un4a4xok" path="res://scenes/startmenu/StartMenu.cs" id="1_ctwoq"]
+[ext_resource type="Texture2D" uid="uid://b3k0eneihvyft" path="res://data/textures/menubackgorund.jpg" id="1_jwbto"]
+[ext_resource type="Texture2D" uid="uid://bw20us7mkkgpi" path="res://data/textures/start_button.png" id="3_ppfnh"]
+[ext_resource type="Texture2D" uid="uid://cwf35yp7un0sq" path="res://data/textures/quit_button.png" id="4_7boi2"]
+[ext_resource type="FontFile" uid="uid://krpnkmew41n" path="res://data/fonts/429-font.otf" id="5_pgi0o"]
+[ext_resource type="Texture2D" uid="uid://btvqmp1lq2ppe" path="res://data/textures/button.png" id="6_6rio0"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_repnd"]
+font = ExtResource("5_pgi0o")
+font_size = 32
+font_color = Color(0.53515625, 0.53515625, 0.53515625, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_73a2t"]
+font = ExtResource("5_pgi0o")
+font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[node name="StartMenu" type="Node2D" unique_id=1765590674]
+script = ExtResource("1_ctwoq")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=479929465]
+offset_right = 1279.0
+offset_bottom = 718.0
+texture = ExtResource("1_jwbto")
+expand_mode = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Start" type="TextureButton" parent="." unique_id=1319116619]
+offset_left = 461.0
+offset_top = 286.0
+offset_right = 839.0
+offset_bottom = 380.0
+texture_normal = ExtResource("3_ppfnh")
+metadata/_edit_use_anchors_ = true
+
+[node name="Quit" type="TextureButton" parent="." unique_id=2102416005]
+offset_left = 461.0
+offset_top = 502.0
+offset_right = 839.0
+offset_bottom = 596.0
+texture_normal = ExtResource("4_7boi2")
+metadata/_edit_use_anchors_ = true
+
+[node name="Label" type="Label" parent="." unique_id=452376897]
+offset_left = 548.0
+offset_top = 631.0
+offset_right = 784.0
+offset_bottom = 712.0
+text = "00:00
+01/01/2000"
+label_settings = SubResource("LabelSettings_repnd")
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Usr" type="Label" parent="." unique_id=607165175]
+offset_left = 34.0
+offset_top = 652.0
+offset_right = 270.0
+offset_bottom = 691.0
+text = "username"
+label_settings = SubResource("LabelSettings_73a2t")
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Stats" type="TextureButton" parent="." unique_id=1566583481]
+offset_left = -85.0
+offset_top = 502.0
+offset_right = 293.0
+offset_bottom = 596.0
+texture_normal = ExtResource("6_6rio0")
+metadata/_edit_use_anchors_ = true
+
+[node name="Usr" type="Label" parent="Stats" unique_id=281550069]
+layout_mode = 0
+offset_left = 59.0
+offset_right = 295.0
+offset_bottom = 39.0
+text = "stats"
+label_settings = SubResource("LabelSettings_73a2t")
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Settings" type="TextureButton" parent="." unique_id=1384244800]
+offset_left = 461.0
+offset_top = 391.0
+offset_right = 839.0
+offset_bottom = 485.0
+texture_normal = ExtResource("6_6rio0")
+metadata/_edit_use_anchors_ = true
+
+[node name="Usr" type="Label" parent="Settings" unique_id=1619958714]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 23.0
+offset_right = 313.0
+offset_bottom = 62.0
+text = "Impostazionp"
+label_settings = SubResource("LabelSettings_73a2t")
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true

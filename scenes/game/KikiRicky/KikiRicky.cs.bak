@@ -1,0 +1,158 @@
+using Godot;
+using System;
+using Steamworks;
+using System.Threading.Tasks;
+
+public partial class KikiRicky : Node3D
+{
+	private SteamManager _steam;
+	private GameSession session;
+	private bool done = false;
+	private bool _turnStarted = false;
+	public ulong SteamId;
+	private Node3D _model;
+	private StaticBody3D body;
+	private float _norm;
+	private float _yrot;
+	private float TargetSize = 1f;
+	// Called when the node enters the scene tree for the first time.
+	public override void _Ready()
+	{
+		session = GetNode<GameSession>("/root/GameSession");
+		_steam = GetNode<SteamManager>("/root/SteamManager");
+		StartGame();
+	}
+	public void StartGame()
+	{
+		session.InGame= true;
+		_steam._inGame = true;
+		_steam.RefreshPlayers();
+		//SpawnEgg("res://data/models/KR_eg.glb"); // debug only
+		Prepare();
+	}
+	
+	private async void Prepare()
+	{
+		_steam.SetKrReady(false);
+		await CheckPlayerModels();
+		_steam.SetKrReady(true);
+		done = true;
+	}
+	
+	private async Task CheckPlayerModels()
+	{
+		foreach (string path in session.ModelPaths)
+		{
+			if (!string.IsNullOrEmpty(path)) continue;
+			else GD.Print("nuh uh");
+			
+			if (!Godot.FileAccess.FileExists(path)) continue;
+			else GD.Print("huh");
+		}
+		GD.Print("models ok");
+	}
+	
+	private void LoadDummyModels()
+	{
+		foreach (string path in session.ModelPaths)
+		{
+			if (session == null || session.ModelPaths == null || path.Length == 0 || string.IsNullOrEmpty(path)) return;
+
+			var collisionParent = GetNodeOrNull<Node3D>("CollisionShape3D");
+			if (collisionParent == null) return;
+
+			
+			var steam = GetNode<SteamManager>("/root/SteamManager");
+			byte[] bytes = steam.GetModel(SteamId, 0, out float scale, out float yrot);
+			if (bytes == null) return;                       // no model: keep the capsule
+			var doc = new GltfDocument();
+			var state = new GltfState();
+			if (doc.AppendFromBuffer(bytes, "", state) != Error.Ok) return;
+			var model = doc.GenerateScene(state) as Node3D;
+			if (model == null) return;
+
+			// remove the previous preview (capsule or old model)
+			//body?.QueueFree();
+
+			// wrap in `body` so your mouse rotation in _Input works on it too
+			body = new StaticBody3D();
+			body.AddChild(model);
+			collisionParent.AddChild(body); // must be in the tree BEFORE using GlobalTransform
+			_model = model;
+
+			// Applica SOLO il layer 2 a tutte le mesh/visual instance del modello caricato
+			//if (IsLocal) SetModelLayer2(model);
+
+			// merged AABB in the model's own space
+			Aabb total = default; bool first = true;
+			var inv = model.GlobalTransform.AffineInverse();
+			foreach (var n in model.FindChildren("*", "MeshInstance3D", true, false))
+			{
+				if (n is not MeshInstance3D mi) continue;
+				var box = (inv * mi.GlobalTransform) * mi.GetAabb();
+				total = first ? box : total.Merge(box);
+				first = false;
+			}
+			if (first || total.Size.Y < 0.0001f) return;
+
+			_norm = TargetSize / total.GetLongestAxisSize();
+
+			_yrot = yrot;
+			model.Scale = Vector3.One * _norm;
+			if (model != null) model.Rotation = new Vector3(0, _yrot, 0);
+			model.Position = -(total.Position + total.Size / 2) * _norm;
+			Transform3D rel = body.GlobalTransform.AffineInverse() * mi.GlobalTransform;
+			shape.Points = rel * shape.Points;
+		}
+	}
+	
+	private void TurnSelection()
+	{
+		//fight for first turn
+	}
+	
+	public void SpawnEgg(string glbPath)
+	{
+		GD.Print("SpawnObject called: " + glbPath);
+		
+		
+		var doc = new GltfDocument();
+		var state = new GltfState();
+		if (doc.AppendFromFile(glbPath, state) != Error.Ok) return;
+		var err = doc.AppendFromFile(glbPath, state);
+		var model = doc.GenerateScene(state) as Node3D;
+		if (err != Error.Ok) { GD.PrintErr("glb load failed: " + err); return; }
+		if (model == null) {GD.Print("null"); return;}
+
+		var rb = new RigidBody3D
+		{
+			Mass = 1f,
+			PhysicsMaterialOverride = new PhysicsMaterial { Friction = 1f }
+		};
+		rb.AddChild(model);
+
+		foreach (var n in model.FindChildren("*", "MeshInstance3D", true, false))
+		{
+			var mi = (MeshInstance3D)n;
+			rb.AddChild(new CollisionShape3D
+			{
+				Shape = mi.Mesh.CreateConvexShape(),
+				Transform = mi.Transform
+			});
+		}
+
+		GetTree().CurrentScene.AddChild(rb);               // sibling, not a child of the platform
+		var marker = GetTree().GetFirstNodeInGroup("objspawn") as Marker3D;
+		rb.GlobalPosition = marker.GlobalPosition;         // after AddChild
+	}
+
+	// Called every frame. 'delta' is the elapsed time since the previous frame.
+	public override void _Process(double delta)
+	{
+		if (done && !_turnStarted && _steam.IsHost() && _steam.EveryoneReady("kr_ready"))
+		{
+			_turnStarted = true;
+			TurnSelection();
+		}
+	}
+}

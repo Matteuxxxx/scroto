@@ -1,0 +1,258 @@
+[gd_scene format=3 uid="uid://bstbd04fxsm1s"]
+
+[ext_resource type="Texture2D" uid="uid://b3k0eneihvyft" path="res://data/textures/menubackgorund.jpg" id="1_b8lo7"]
+[ext_resource type="Script" uid="uid://buwp0qwwb3wdv" path="res://scenes/settings/SettingsManager.cs" id="1_t7jet"]
+[ext_resource type="FontFile" uid="uid://krpnkmew41n" path="res://data/fonts/429-font.otf" id="2_t7jet"]
+[ext_resource type="Texture2D" uid="uid://btvqmp1lq2ppe" path="res://data/textures/button.png" id="3_0lul1"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_jxh0e"]
+font = ExtResource("2_t7jet")
+font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_cqkkp"]
+font = ExtResource("2_t7jet")
+font_size = 32
+font_color = Color(0.53515625, 0.53515625, 0.53515625, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_xuj5m"]
+font = ExtResource("2_t7jet")
+font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_e4qc8"]
+font = ExtResource("2_t7jet")
+font_color = Color(0, 0, 0, 1)
+
+[node name="SettingsManager" type="Node" unique_id=492932499]
+script = ExtResource("1_t7jet")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=14646541]
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer" unique_id=1464870875]
+offset_right = 1281.0
+offset_bottom = 718.0
+texture = ExtResource("1_b8lo7")
+expand_mode = 1
+
+[node name="lab" type="Label" parent="CanvasLayer" unique_id=1547853337]
+offset_left = 1018.0
+offset_top = 658.0
+offset_right = 1254.0
+offset_bottom = 697.0
+text = "Impostazionp"
+label_settings = SubResource("LabelSettings_jxh0e")
+horizontal_alignment = 1
+
+[node name="Back" type="TextureButton" parent="CanvasLayer" unique_id=421355162]
+offset_left = 865.0
+offset_top = 505.0
+offset_right = 1243.0
+offset_bottom = 599.0
+texture_normal = ExtResource("3_0lul1")
+
+[node name="Usr" type="Label" parent="CanvasLayer/Back" unique_id=565462933]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 23.0
+offset_right = 313.0
+offset_bottom = 62.0
+text = "indeitro"
+label_settings = SubResource("LabelSettings_jxh0e")
+horizontal_alignment = 1
+
+[node name="Label" type="Label" parent="CanvasLayer" unique_id=1985909428]
+offset_left = 548.0
+offset_top = 631.0
+offset_right = 784.0
+offset_bottom = 712.0
+text = "00:00
+01/01/2000"
+label_settings = SubResource("LabelSettings_cqkkp")
+horizontal_alignment = 1
+
+[node name="Usr" type="Label" parent="CanvasLayer" unique_id=2126290611]
+offset_left = 34.0
+offset_top = 652.0
+offset_right = 270.0
+offset_bottom = 691.0
+text = "username"
+label_settings = SubResource("LabelSettings_xuj5m")
+horizontal_alignment = 1
+
+[node name="size" type="Label" parent="CanvasLayer" unique_id=1490869084]
+offset_left = 34.0
+offset_top = 15.0
+offset_right = 270.0
+offset_bottom = 54.0
+text = "displaypiki"
+label_settings = SubResource("LabelSettings_jxh0e")
+horizontal_alignment = 1
+
+[node name="VSlider" type="VSlider" parent="CanvasLayer/size" unique_id=1323660605]
+layout_mode = 0
+offset_left = 236.0
+offset_top = 22.0
+offset_right = 284.0
+offset_bottom = 77.0
+min_value = 1.0
+max_value = 2000.0
+value = 720.0
+allow_greater = true
+
+[node name="size" type="Label" parent="CanvasLayer/size/VSlider" unique_id=267670810]
+layout_mode = 0
+offset_left = -27.0
+offset_top = 17.0
+offset_right = 10.0
+offset_bottom = 37.0
+text = "720"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="HSlider" type="HSlider" parent="CanvasLayer/size" unique_id=402689191]
+layout_mode = 0
+offset_left = 273.0
+offset_top = 39.0
+offset_right = 441.0
+offset_bottom = 100.0
+min_value = 1.0
+max_value = 4000.0
+value = 1280.0
+allow_greater = true
+
+[node name="size" type="Label" parent="CanvasLayer/size/HSlider" unique_id=1740817605]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 47.0
+offset_right = 95.0
+offset_bottom = 67.0
+text = "1280"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="fps" type="Label" parent="CanvasLayer" unique_id=432541004]
+offset_left = 54.0
+offset_top = 164.0
+offset_right = 103.0
+offset_bottom = 184.0
+text = "fps"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="HSlider" type="HSlider" parent="CanvasLayer/fps" unique_id=2069648619]
+layout_mode = 0
+offset_left = 69.0
+offset_top = -16.0
+offset_right = 237.0
+offset_bottom = 45.0
+max_value = 200.0
+value = 200.0
+allow_greater = true
+
+[node name="size" type="Label" parent="CanvasLayer/fps/HSlider" unique_id=463653962]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 47.0
+offset_right = 95.0
+offset_bottom = 67.0
+text = "60"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="vol" type="Label" parent="CanvasLayer" unique_id=1436967114]
+offset_left = 54.0
+offset_top = 233.0
+offset_right = 103.0
+offset_bottom = 253.0
+text = "volume"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="HSlider" type="HSlider" parent="CanvasLayer/vol" unique_id=1114305715]
+layout_mode = 0
+offset_left = 69.0
+offset_top = -16.0
+offset_right = 237.0
+offset_bottom = 45.0
+value = 100.0
+allow_greater = true
+
+[node name="size" type="Label" parent="CanvasLayer/vol/HSlider" unique_id=403402034]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 47.0
+offset_right = 95.0
+offset_bottom = 67.0
+text = "67"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="mode" type="Label" parent="CanvasLayer" unique_id=1048380166]
+offset_left = 571.0
+offset_top = 54.0
+offset_right = 818.0
+offset_bottom = 166.0
+text = "mode:
+1- normale
+2- scurw
+3- nera
+4- blu (strano su wintoes 11)"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="HSlider" type="HSlider" parent="CanvasLayer/mode" unique_id=1602495050]
+layout_mode = 0
+offset_left = 182.0
+offset_top = 20.0
+offset_right = 350.0
+offset_bottom = 81.0
+min_value = 1.0
+max_value = 4.0
+value = 1.0
+allow_greater = true
+ticks_on_borders = true
+
+[node name="size" type="Label" parent="CanvasLayer/mode/HSlider" unique_id=2046943379]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 47.0
+offset_right = 95.0
+offset_bottom = 67.0
+text = "1"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="SelfName" type="CheckButton" parent="CanvasLayer" unique_id=1681360828]
+offset_left = 1018.0
+offset_top = 217.0
+offset_right = 1062.0
+offset_bottom = 241.0
+button_pressed = true
+
+[node name="size" type="Label" parent="CanvasLayer/SelfName" unique_id=1688465265]
+layout_mode = 0
+offset_left = -97.0
+offset_top = -8.0
+offset_right = 91.0
+offset_bottom = 12.0
+text = "vedi il tuo nome in alto"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1
+
+[node name="OtherName" type="CheckButton" parent="CanvasLayer" unique_id=273105845]
+offset_left = 1018.0
+offset_top = 333.0
+offset_right = 1062.0
+offset_bottom = 357.0
+button_pressed = true
+
+[node name="size2" type="Label" parent="CanvasLayer/OtherName" unique_id=1281948470]
+layout_mode = 0
+offset_left = -76.0
+offset_top = 24.0
+offset_right = 162.0
+offset_bottom = 44.0
+text = "vedi il nome delgi altri in alto"
+label_settings = SubResource("LabelSettings_e4qc8")
+horizontal_alignment = 1

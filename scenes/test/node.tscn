@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://sey18r07v0ga"]
+
+[ext_resource type="Script" uid="uid://di0b8u0wm7p6v" path="res://SteamManager.cs" id="1_gdly8"]
+
+[node name="Node" type="Node" unique_id=479273028]
+script = ExtResource("1_gdly8")

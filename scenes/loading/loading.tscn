@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://ieorhf6xbxqt"]
+
+[ext_resource type="Script" uid="uid://c3y86mikkeyp8" path="res://scenes/loading/Loading.cs" id="1_23b5w"]
+
+[node name="Loading" type="Control" unique_id=1533286997]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_23b5w")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=121996662]
+layout_mode = 0
+offset_left = 22.0
+offset_top = -86.0
+offset_right = 1219.0
+offset_bottom = 730.0
+
+[node name="Label" type="Label" parent="." unique_id=705014683]
+visible = false
+layout_mode = 0
+offset_top = 551.0
+offset_right = 338.0
+offset_bottom = 652.0
+text = "aspettando gli altri giocatowp"
