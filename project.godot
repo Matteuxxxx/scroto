@@ -18,7 +18,6 @@ config/icon="res://icon.svg"
 [autoload]
 
 SteamManager="*uid://w5jvshddli27"
-VersionCheck="*uid://behhcyt0tkc4o"
 GameSession="*uid://yyu1djm724vq"
 SettingsManager="*uid://bstbd04fxsm1s"
 
