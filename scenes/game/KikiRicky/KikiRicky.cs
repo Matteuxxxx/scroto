@@ -351,6 +351,13 @@ public partial class KikiRicky : Node3D
 			Freeze = id != EggId || !_steam.IsHost(),      // the egg must be free from the start
 			PhysicsMaterialOverride = new PhysicsMaterial { Friction = 1f }
 		};
+		if (id == EggId)
+		{
+			rb.LinearDampMode = rb.AngularDampMode = RigidBody3D.DampMode.Replace;
+			rb.LinearDamp = 0f;
+			rb.AngularDamp = 0f;
+			rb.PhysicsMaterialOverride.Friction = 0.6f;
+		}
 		rb.AddChild(model);
 
 		foreach (var n in model.FindChildren("*", "MeshInstance3D", true, false))

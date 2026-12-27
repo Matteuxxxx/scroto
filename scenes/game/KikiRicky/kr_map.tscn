@@ -32,7 +32,7 @@ transform = Transform3D(1, 0, 0, 0, 0.5343524, 0.8452618, 0, -0.8452618, 0.53435
 fov = 49.2
 
 [node name="Marker3D" type="Marker3D" parent="AnimatableBody3D" index="3" unique_id=1149552753 groups=["objspawn"]]
-transform = Transform3D(0.88102484, 7.8089535e-05, -0.47306988, 0.005488933, 0.999931, 0.010387404, 0.47303805, -0.011748207, 0.8809636, 0.025331974, 1.4693813, 0.1994412)
+transform = Transform3D(0.88102484, 7.8089535e-05, -0.47306988, 0.005488933, 0.999931, 0.010387404, 0.47303805, -0.011748207, 0.8809636, 0.044102192, 2.347301, 0.35606575)
 
 [node name="AreaLight3D" type="AreaLight3D" parent="." index="2" unique_id=1285378204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.7353096, 4.0586004)
