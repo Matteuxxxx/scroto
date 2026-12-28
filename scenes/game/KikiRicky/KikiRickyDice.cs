@@ -58,20 +58,25 @@ public partial class KikiRicky
 
 		var window = new Panel { CustomMinimumSize = new Vector2(FaceSize, height), ClipContents = true };
 		parent.AddChild(window);
+		// random order every roll, then find where the rolled face ended up
+		var order = new int[faces.Count];
+		for (int i = 0; i < order.Length; i++) order[i] = i;
+		System.Random.Shared.Shuffle(order);
+
 		var strip = new Control();
 		window.AddChild(strip);
 
 		for (int i = 0; i < faces.Count * (loops + 2); i++)
 			strip.AddChild(new TextureRect
 			{
-				Texture = faces[i % faces.Count],
+				Texture = faces[order[i % faces.Count]],
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 				Position = new Vector2(0, i * FaceSize),
 				Size = new Vector2(FaceSize, FaceSize)
 			});
 
-		int stop = faces.Count * loops + result;
+		int stop = faces.Count * loops + System.Array.IndexOf(order, result);
 		strip.Position = new Vector2(0, middle - faces.Count * FaceSize);
 		strip.CreateTween()
 			.TweenProperty(strip, "position:y", middle - stop * FaceSize, time)
