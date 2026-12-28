@@ -14,6 +14,14 @@ public partial class KikiRicky
 
 	private CanvasLayer _diceUi;
 
+	// Jollies: rolled with a 6, they stay in the corners between turns
+	private const float JollyScale = 0.4f;           // size once in its corner
+	private const float JollyMargin = 20f;
+	private const float JollyStack = 30f;            // shift when a corner is already taken
+	private CanvasLayer _jollyUi;
+	private readonly int[] _cornerCount = new int[4];
+	private readonly List<TextureRect> _jollies = new(); // Count = jollies I own
+
 	private async void ShowDice()
 	{
 		CloseDice();
@@ -36,6 +44,7 @@ public partial class KikiRicky
 
 		SpinReel(row, models, Dice1 - 1, SpinTime);
 		SpinReel(row, all, Dice2 - 1, SpinTime + SpinExtra);
+		if (Dice2 == 6) AwardJolly(all[5], SpinTime + SpinExtra);
 
 		await ToSignal(GetTree().CreateTimer(SpinTime + SpinExtra + ShowTime), SceneTreeTimer.SignalName.Timeout);
 		if (!IsInstanceValid(this) || turn != _turn || ui != _diceUi) return; // turn ended meanwhile
@@ -47,6 +56,55 @@ public partial class KikiRicky
 	{
 		if (IsInstanceValid(_diceUi)) _diceUi.QueueFree();
 		_diceUi = null;
+	}
+
+	// Waits for the reel to stop, grows on top of it, then flies to a corner
+	private void AwardJolly(Texture2D picture, float reelTime)
+	{
+		if (_jollyUi == null) AddChild(_jollyUi = new CanvasLayer { Layer = 2 }); // above the dice
+
+		// random corner among the least used ones: 0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right
+		int least = Mathf.Min(Mathf.Min(_cornerCount[0], _cornerCount[1]), Mathf.Min(_cornerCount[2], _cornerCount[3]));
+		var free = new List<int>();
+		for (int i = 0; i < 4; i++)
+			if (_cornerCount[i] == least) free.Add(i);
+		int corner = free[System.Random.Shared.Next(free.Count)];
+		int below = _cornerCount[corner]++;
+
+		Vector2 screen = GetViewport().GetVisibleRect().Size;
+		Vector2 half = Vector2.One * FaceSize / 2f;
+		bool right = corner % 2 == 1, bottom = corner >= 2;
+
+		// centers: over the second reel at first, in the corner at the end
+		Vector2 start = screen / 2f + new Vector2(FaceSize / 2f + 20f, 0); // 20 = half the reels separation
+		float inset = JollyMargin + FaceSize * JollyScale / 2f;
+		var end = new Vector2(right ? screen.X - inset : inset, bottom ? screen.Y - inset : inset);
+		end.X += (right ? -1 : 1) * below * JollyStack;
+
+		var icon = new TextureRect
+		{
+			Texture = picture,
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+			Size = half * 2,
+			PivotOffset = half,                        // scales around its center
+			Position = start - half,
+			Visible = false,
+			MouseFilter = Control.MouseFilterEnum.Ignore
+		};
+		_jollyUi.AddChild(icon);
+		_jollies.Add(icon);
+
+		var tween = icon.CreateTween();
+		tween.TweenInterval(reelTime + 0.3f);          // tiny pause after the reel stops
+		tween.TweenCallback(Callable.From(icon.Show));
+		tween.TweenProperty(icon, "scale", Vector2.One * 1.4f, 0.3f)
+			.SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+		tween.TweenInterval(0.2f);
+		tween.TweenProperty(icon, "position", end - half, 0.6f)
+			.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+		tween.Parallel().TweenProperty(icon, "scale", Vector2.One * JollyScale, 0.6f)
+			.SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
 	}
 
 	// A window that shows one face (and a bit of its neighbours) over a long strip of faces

@@ -398,7 +398,7 @@ public partial class KikiRicky : Node3D
 	{
 		Dice1 = GD.RandRange(1, 3);
 		GD.Print(Dice1.ToString());
-		Dice2 = GD.RandRange(1, 6);
+		Dice2 = 6;//GD.RandRange(1, 6);
 		GD.Print(Dice2.ToString());
 		CanLaunch = Dice2 >= 4;
 
