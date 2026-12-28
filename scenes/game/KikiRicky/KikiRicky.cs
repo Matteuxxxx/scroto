@@ -385,7 +385,7 @@ public partial class KikiRicky : Node3D
 	{
 		GD.Print("my turn!");
 		DiceRoll();
-		_nextMove = true;                                 // place the models that climb
+		ShowDice();                                       // then places the models that climb
 	}
 
 	// All the models that had to climb are in place
@@ -415,6 +415,7 @@ public partial class KikiRicky : Node3D
 	{
 		GD.Print("turn over");
 		_nextMove = false;
+		CloseDice();
 		StopPlacing();
 	}
 
