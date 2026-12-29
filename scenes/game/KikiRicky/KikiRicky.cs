@@ -78,6 +78,7 @@ public partial class KikiRicky : Node3D
 		_steam.BodiesReceived += OnBodiesReceived;
 		_steam.SlideReceived += OnSlideReceived;
 		_steam.PlaceReceived += OnPlaceReceived;
+		_steam.MoveReceived += OnMoveReceived;
 
 		foreach (var n in GetTree().GetNodesInGroup("layer")) _layers.Add(((Marker3D)n).GlobalPosition);
 		_layers.Sort((a, b) => a.Y.CompareTo(b.Y));
@@ -100,6 +101,7 @@ public partial class KikiRicky : Node3D
 		_steam.BodiesReceived -= OnBodiesReceived;
 		_steam.SlideReceived -= OnSlideReceived;
 		_steam.PlaceReceived -= OnPlaceReceived;
+		_steam.MoveReceived -= OnMoveReceived;
 		Engine.TimeScale = 1;
 		session.CaptureMouse = false;
 	}
@@ -133,6 +135,7 @@ public partial class KikiRicky : Node3D
 		_modelIds.Clear();
 
 		SpawnPlayerModels();
+		StartFight();
 		SetAiming(false);                                 // switches to the arena camera
 	}
 
@@ -148,19 +151,19 @@ public partial class KikiRicky : Node3D
 	private void UpdateView()
 	{
 		bool placing = _placing >= 0;
-		var cam = fight ? GetNode<Camera3D>("FightScenario/SpectCam")
-			: placing ? _placeCam : _aiming ? _slideCam : _mainCam;
+		var cam = fight && !_fighting ? GetNode<Camera3D>("FightScenario/SpectCam")
+			: placing || _fighting ? _placeCam : _aiming ? _slideCam : _mainCam;
 		cam.MakeCurrent();
-		session.CaptureMouse = !fight && (_aiming || placing);
+		session.CaptureMouse = fight ? _fighting : _aiming || placing;
 		GetNode<SettingsManager>("/root/SettingsManager").UpdateMouse();
 	}
 
 	public override void _UnhandledInput(InputEvent e)
 	{
-		// captured = aiming or placing, and settings closed
+		// captured = aiming, placing or fighting, and settings closed
 		if (Input.MouseMode == Input.MouseModeEnum.Captured && e is InputEventMouseMotion m)
 		{
-			if (_placing >= 0)
+			if (_placing >= 0 || _fighting)
 			{
 				_camYaw -= m.Relative.X * PlaceSens;
 				_camPitch = Mathf.Clamp(_camPitch - m.Relative.Y * PlaceSens, -1.4f, -0.15f);
@@ -182,7 +185,7 @@ public partial class KikiRicky : Node3D
 
 	private void UpdateSlide(bool host, float weight)
 	{
-		bool mine = _steam.Aimer() == SteamUser.GetSteamID().m_SteamID;
+		bool mine = !fight && _steam.Aimer() == SteamUser.GetSteamID().m_SteamID;
 		if (mine != _aiming) SetAiming(mine);
 
 		if (_aiming) _targetYaw = _yaw;                   // no lag for whoever is turning it
@@ -216,6 +219,7 @@ public partial class KikiRicky : Node3D
 			if ((!host || id == _held) && id != _placing && _targets.TryGetValue(id, out var target))
 				rb.GlobalTransform = rb.GlobalTransform.InterpolateWith(target, weight);
 		}
+		if (fight) UpdateFight(host);
 		if (host && _tick % SendEvery == 0) SendBodies();
 	}
 

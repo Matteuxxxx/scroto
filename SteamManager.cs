@@ -22,6 +22,7 @@ public partial class SteamManager : Node
 	private const int BodyChannel = 2;
 	private const int SlideChannel = 3;
 	private const int PlaceChannel = 4;
+	private const int MoveChannel = 5;
 	private const int MaxModelSize = 20_000_000;
 	private const int ModelHeaderSize = 20;
 	//private string _handled = "";
@@ -42,6 +43,7 @@ public partial class SteamManager : Node
 	public event Action<byte[]> BodiesReceived;
 	public event Action<float> SlideReceived;
 	public event Action<ulong, byte[]> PlaceReceived;
+	public event Action<ulong, byte[]> MoveReceived;
 	private readonly HashSet<ulong> _members = new();
 	private Callback<GameLobbyJoinRequested_t> _joinRequest;
 
@@ -196,6 +198,10 @@ public partial class SteamManager : Node
 	public void SendPlace(byte[] data, bool reliable) =>
 		SendTo(SteamMatchmaking.GetLobbyOwner(_lobbyId).m_SteamID, data, PlaceChannel, reliable);
 
+	// Fighting player -> host. Unreliable: a lost packet is replaced by the next one
+	public void SendMove(byte[] data) =>
+		SendTo(SteamMatchmaking.GetLobbyOwner(_lobbyId).m_SteamID, data, MoveChannel);
+
 	// Who controls the slide (0 = nobody). Only the host can change it, everyone can read it
 	public void SetAimer(ulong id) =>
 		SteamMatchmaking.SetLobbyData(_lobbyId, "aimer", id.ToString());
@@ -254,6 +260,10 @@ public partial class SteamManager : Node
 		ReceiveChannel(PlaceChannel, (from, data) =>
 		{
 			if (IsHost()) PlaceReceived?.Invoke(from, data);
+		});
+		ReceiveChannel(MoveChannel, (from, data) =>
+		{
+			if (IsHost()) MoveReceived?.Invoke(from, data);
 		});
 	}
 
