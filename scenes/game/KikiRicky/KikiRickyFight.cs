@@ -20,10 +20,98 @@ public partial class KikiRicky
 	private int _moveSeq;                            // sent packets
 	private bool _fighting;                          // my model is still in the arena
 
+	// The match starts here: the last one standing plays first, the first to fall plays last
+	private const float FightEndDelay = 2f;          // seconds to enjoy the win before going to the pyramid
+	private readonly List<ulong> _fallen = new();    // host: who is out, first to fall first
+	private float _endTimer;                         // host
+	private bool _fightOver;                         // true once this PC is on the pyramid
+	private string FightKey(string state) => _steam.MatchSeed() + "|" + state; // the seed ignores old matches
+
+	// Everyone, every frame: follows what the host decided
+	private void ReadFight()
+	{
+		if (_fightOver) return;
+		string state = _steam.GetLobby("fight");
+		if (state == FightKey("end")) EndFight();
+		else if (!fight && state == FightKey("start")) LoadFightScene();
+		else if (!fight && _steam.IsHost() && EveryoneLoaded()) _steam.SetLobby("fight", FightKey("start"));
+	}
+
+	private bool EveryoneLoaded()
+	{
+		foreach (ulong id in _steam.AllMembers())
+			if (_steam.GetOf(id, "fight_ready") != _steam.MatchSeed().ToString()) return false;
+		return true;
+	}
+
+	private void LoadFightScene()
+	{
+		StopPlacing();
+		_nextMove = false;
+		CloseDice();
+		Release();
+		fight = true;
+		ClearBodies();
+		SpawnPlayerModels();
+		StartFight();
+		SetAiming(false);                              // switches to the arena camera
+	}
+
+	// Everyone: back to the pyramid, where the turns begin
+	private void EndFight()
+	{
+		fight = _fighting = false;
+		_fightOver = true;
+		ClearBodies();
+		SpawnPlayerModels();
+		SetAiming(false);                              // switches to the main camera
+	}
+
+	private void ClearBodies()
+	{
+		foreach (var rb in _bodies.Values) rb.QueueFree();
+		_bodies.Clear();
+		_targets.Clear();
+		_active.Clear();
+		_modelIds.Clear();
+	}
+
+	// Host only: notes who fell, and ends the fight when at most one is left
+	private void CheckFallen(float delta)
+	{
+		var present = _steam.AllMembers();
+		foreach (ulong player in _moves.Keys)
+		{
+			var rb = Fighter(player);
+			if (_fallen.Contains(player) || (present.Contains(player) && InArena(rb))) continue;
+			_fallen.Add(player);
+			if (rb != null) rb.CollisionLayer = rb.CollisionMask = 0; // falls through the pyramid
+		}
+		if (_moves.Count - _fallen.Count > 1) return;
+		_endTimer -= delta;
+		if (_endTimer <= 0f) FinishFight(present);
+	}
+
+	private void FinishFight(List<ulong> present)
+	{
+		var order = new List<ulong>();
+		foreach (ulong player in _moves.Keys)
+			if (!_fallen.Contains(player)) order.Add(player); // the winner
+		for (int i = _fallen.Count - 1; i >= 0; i--) order.Add(_fallen[i]); // last to fall first
+		foreach (ulong player in present)
+			if (!order.Contains(player)) order.Add(player); // had no fighter
+		order.RemoveAll(player => !present.Contains(player)); // left the game
+
+		PublishTurn(0, order.ToArray());
+		_steam.SetLobby("fight", FightKey("end"));
+	}
+
 	// Everyone, right after the fighters spawn
 	private void StartFight()
 	{
 		_moves.Clear();
+		_fallen.Clear();
+		_endTimer = FightEndDelay;
 		Vector3 center = GetNode<Node3D>("FightScenario/StaticBody3D").GlobalPosition;
 		foreach (ulong player in _steam.AllMembers())
 		{
@@ -82,6 +170,7 @@ public partial class KikiRicky
 		if (host)
 		{
 			DriveFighters();
+			CheckFallen(delta);
 			_floorSide = Mathf.MoveToward(_floorSide, 0f, 0.5f * delta);
 			SetFloor(_floorSide);
 		}

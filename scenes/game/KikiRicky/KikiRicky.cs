@@ -10,8 +10,7 @@ public partial class KikiRicky : Node3D
 	private SteamManager _steam;
 	private GameSession session;
 	private bool done = false;
-	private bool _turnStarted = false;
-	private bool _spawned = false;
+	private bool _loaded = false;                    // this PC has everyone's models
 	
 	//per turn temp
 	private int Dice1 = 0;
@@ -106,39 +105,6 @@ public partial class KikiRicky : Node3D
 		session.CaptureMouse = false;
 	}
 	
-	// Debug: asks everyone to move to the arena. Only the host can write lobby data
-	private void RequestFight()
-	{
-		if (_steam.IsHost()) _steam.SetLobby("fight", _steam.MatchSeed().ToString());
-		else _steam.SetMine("fight_req", _steam.MatchSeed().ToString());
-	}
-
-	// Everyone: enters the arena once. The seed makes values from old matches ignored
-	private void ReadFight()
-	{
-		if (!fight && _steam.GetLobby("fight") == _steam.MatchSeed().ToString()) LoadFightScene();
-	}
-
-	private void LoadFightScene()
-	{
-		StopPlacing();
-		_nextMove = false;
-		CloseDice();
-		fight = true;
-
-		// remove the pyramid models and the egg
-		Release();
-		foreach (var rb in _bodies.Values) rb.QueueFree();
-		_bodies.Clear();
-		_targets.Clear();
-		_active.Clear();
-		_modelIds.Clear();
-
-		SpawnPlayerModels();
-		StartFight();
-		SetAiming(false);                                 // switches to the arena camera
-	}
-
 	private void OnSlideReceived(float yaw) => _targetYaw = yaw;
 
 	// Swaps camera and mouse on this PC only
@@ -179,7 +145,6 @@ public partial class KikiRicky : Node3D
 			if (k.Keycode == Key.N) EndMyTurn();
 			if (k.Keycode == Key.M) Engine.TimeScale = Engine.TimeScale < 1 ? 1 : 0.1; // slow motion
 			if (k.Keycode == Key.E) SpawnEgg("res://data/models/KR_eg.glb");
-			if (k.Keycode == Key.K) RequestFight();
 		}
 	}
 
@@ -674,14 +639,6 @@ public partial class KikiRicky : Node3D
 
 	// ---- Turn system ----
 
-	// Host only: picks a random order, which then repeats
-	private void TurnSelection()
-	{
-		ulong[] order = _steam.AllMembers().ToArray();
-		System.Random.Shared.Shuffle(order);
-		PublishTurn(0, order);
-	}
-
 	// Seed, turn and order travel together, e.g. "1234|5|idA,idB,idC"
 	private void PublishTurn(int turn, ulong[] order) =>
 		_steam.SetLobby("turns", $"{_steam.MatchSeed()}|{turn}|{string.Join(",", order)}");
@@ -732,25 +689,16 @@ public partial class KikiRicky : Node3D
 	public override void _Process(double delta)
 	{
 		// every client waits until it has everyone's models
-		if (done && !_spawned && _steam.EveryoneReady("kr_ready") && _steam.AllModelsReceived())
+		if (done && !_loaded && _steam.EveryoneReady("kr_ready") && _steam.AllModelsReceived())
 		{
-			_spawned = true;
-			SpawnPlayerModels();
+			_loaded = true;
+			_steam.SetMine("fight_ready", _steam.MatchSeed().ToString());
 		}
 
-		if (!_spawned) return;
+		if (!_loaded) return;
 		ReadFight();
-		if (_steam.IsHost() && !fight)
-			foreach (ulong id in _steam.AllMembers())
-				if (_steam.GetOf(id, "fight_req") == _steam.MatchSeed().ToString()) RequestFight();
-		if (fight) return;                                // turns stop during the fight
+		if (!_fightOver) return;                          // the fight decides the turn order
 		ReadTurn();
-		if (!_steam.IsHost()) return;
-		if (_turn >= 0) RunTurn();
-		else if (!_turnStarted)
-		{
-			_turnStarted = true;
-			TurnSelection();
-		}
+		if (_steam.IsHost() && _turn >= 0) RunTurn();
 	}
 }
