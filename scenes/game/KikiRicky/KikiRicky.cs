@@ -67,6 +67,7 @@ public partial class KikiRicky : Node3D
 	private int _held = -1;                          // host: body being placed by anyone
 	private int _placeSeq;                           // sent packets
 	private int _placeSeen;                          // host: last packet used this turn
+	private bool fight = false;
 
 	private const float TargetSize = 0.8f; // longest side of every model
 	// Called when the node enters the scene tree for the first time.
@@ -101,6 +102,12 @@ public partial class KikiRicky : Node3D
 		_steam.PlaceReceived -= OnPlaceReceived;
 		Engine.TimeScale = 1;
 		session.CaptureMouse = false;
+	}
+	
+	private void LoadFightScene()
+	{
+		SpawnPlayerModels(true);
+		GetNode<Camera3D>("FightScenario/SpectCam").MakeCurrent();
 	}
 
 	private void OnSlideReceived(float yaw) => _targetYaw = yaw;
@@ -141,6 +148,7 @@ public partial class KikiRicky : Node3D
 			if (k.Keycode == Key.N) EndMyTurn();
 			if (k.Keycode == Key.M) Engine.TimeScale = Engine.TimeScale < 1 ? 1 : 0.1; // slow motion
 			if (k.Keycode == Key.E) SpawnEgg("res://data/models/KR_eg.glb");
+			if (k.Keycode == Key.K) LoadFightScene();
 		}
 	}
 
@@ -300,11 +308,19 @@ public partial class KikiRicky : Node3D
 
 	// Spawns every player's models. Each client computes the same layout:
 	// same seed + same marker order + same player order
-	private void SpawnPlayerModels()
+	private void SpawnPlayerModels(bool fight)
 	{
+		
 		var markers = GetTree().GetNodesInGroup("plrspawn");
 		if (markers.Count == 0) { GD.PrintErr("no marker in group plrspawn"); return; }
-
+		if (fight)
+		{
+			 markers = GetTree().GetNodesInGroup("fightspawn");
+			if (markers.Count == 0) { GD.PrintErr("no marker in group fightspawn"); return; }
+		}
+		
+			
+		
 		// shuffle the markers like a deck of cards, using the shared seed
 		var rng = new System.Random(_steam.MatchSeed());
 		for (int i = markers.Count - 1; i > 0; i--)
@@ -312,23 +328,39 @@ public partial class KikiRicky : Node3D
 			int j = rng.Next(i + 1);
 			(markers[i], markers[j]) = (markers[j], markers[i]);
 		}
-
 		int index = 0;
 		foreach (ulong id in _steam.AllMembers())
 		{
-			for (int slot = 0; slot < session.ModelPaths.Length; slot++)
+			if (!fight)
 			{
-				var marker = (Marker3D)markers[index % markers.Count];
-				int layer = index / markers.Count; // more models than markers: stack them
-				int bodyId = index++;              // always advance, so the layout stays the same
-
-				var model = ModelUtils.Load(_steam.GetModel(id, slot, out _, out float yrot));
-				if (model == null) { GD.PrintErr($"model {slot} of {id} missing"); continue; }
-				_modelIds[(id, slot)] = bodyId;
-				SpawnBody(bodyId, model, yrot, marker.GlobalPosition + Vector3.Up * layer * TargetSize * 1.2f, TargetSize);
-				// they don't fall by themselves, so stand them on the floor
-				if (layer == 0 && _bodies.TryGetValue(bodyId, out var rb) && FloorBelow(marker.GlobalPosition) is float floor)
-					rb.GlobalPosition = new Vector3(marker.GlobalPosition.X, floor + BottomOf(rb), marker.GlobalPosition.Z);
+				for (int slot = 0; slot < session.ModelPaths.Length; slot++)
+				{
+					var marker = (Marker3D)markers[index % markers.Count];
+					int layer = index / markers.Count; // more models than markers: stack them
+					int bodyId = index++;              // always advance, so the layout stays the same
+					var model = ModelUtils.Load(_steam.GetModel(id, slot, out _, out float yrot));
+					if (model == null) { GD.PrintErr($"model {slot} of {id} missing"); continue; }
+					_modelIds[(id, slot)] = bodyId;
+					SpawnBody(bodyId, model, yrot, marker.GlobalPosition + Vector3.Up * layer * TargetSize * 1.2f, TargetSize);
+					// they don't fall by themselves, so stand them on the floor
+					if (layer == 0 && _bodies.TryGetValue(bodyId, out var rb) && FloorBelow(marker.GlobalPosition) is float floor)
+						rb.GlobalPosition = new Vector3(marker.GlobalPosition.X, floor + BottomOf(rb), marker.GlobalPosition.Z);
+				}
+			}	
+			else
+			{
+				int slot = 0;
+					var marker = (Marker3D)markers[index % markers.Count];
+					int layer = index / markers.Count; // more models than markers: stack them
+					int bodyId = index++;              // always advance, so the layout stays the same
+					var model = ModelUtils.Load(_steam.GetModel(id, slot, out _, out float yrot));
+					if (model == null) { GD.PrintErr($"model {slot} of {id} missing"); continue; }
+					_modelIds[(id, slot)] = bodyId;
+					SpawnBody(bodyId, model, yrot, marker.GlobalPosition + Vector3.Up * layer * TargetSize * 1.2f, TargetSize);
+					// they don't fall by themselves, so stand them on the floor
+					if (layer == 0 && _bodies.TryGetValue(bodyId, out var rb) && FloorBelow(marker.GlobalPosition) is float floor)
+						rb.GlobalPosition = new Vector3(marker.GlobalPosition.X, floor + BottomOf(rb), marker.GlobalPosition.Z);
+				fight = false;
 			}
 		}
 	}
@@ -379,7 +411,7 @@ public partial class KikiRicky : Node3D
 		if (id == EggId) _active.Add(id); else _active.Remove(id);
 	}
 	
-	// ---- Your turn code goes here: these run only on the PC of the player whose turn it is ----
+	// TURN
 
 	private void OnMyTurnStart()
 	{
@@ -398,17 +430,14 @@ public partial class KikiRicky : Node3D
 	{
 		Dice1 = GD.RandRange(1, 3);
 		GD.Print(Dice1.ToString());
-		Dice2 = 6;//GD.RandRange(1, 6);
+		Dice2 = GD.RandRange(1, 6);
 		GD.Print(Dice2.ToString());
 		CanLaunch = Dice2 >= 4;
 
 		Array.Clear(_steps);
 		_steps[Dice1 - 1]++;
 		if (Dice2 <= 3) _steps[Dice2 - 1]++;
-		GD.Print(string.Join(",", _steps));
-		
-		
-			
+		GD.Print(string.Join(",", _steps));			
 	}
 
 	private void OnMyTurnEnd()
@@ -693,7 +722,7 @@ public partial class KikiRicky : Node3D
 		if (done && !_spawned && _steam.EveryoneReady("kr_ready") && _steam.AllModelsReceived())
 		{
 			_spawned = true;
-			SpawnPlayerModels();
+			SpawnPlayerModels(false);
 		}
 
 		if (!_spawned) return;
