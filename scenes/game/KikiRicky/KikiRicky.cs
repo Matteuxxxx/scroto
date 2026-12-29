@@ -24,7 +24,7 @@ public partial class KikiRicky : Node3D
 	private const int EggId = 1000;
 	private const int SendEvery = 3;                 // physics ticks between packets (about 20 per second)
 	private const int BodyBytes = 32;                // id + position + rotation
-	private const int HeaderBytes = 8;               // packet number + slide angle
+	private const int HeaderBytes = 12;              // packet number + slide angle + arena floor side
 	private readonly Dictionary<int, RigidBody3D> _bodies = new();       // same id on every client
 	private readonly Dictionary<int, Transform3D> _targets = new();      // last state from the host
 	private readonly HashSet<int> _active = new();   // host: bodies moved by physics, the others stand still
@@ -248,6 +248,7 @@ public partial class KikiRicky : Node3D
 		using var w = new System.IO.BinaryWriter(stream);
 		w.Write(++_seq);
 		w.Write(_yaw);
+		w.Write(_floorSide);
 		foreach (var (id, rb) in _bodies)
 		{
 			Vector3 p = rb.GlobalPosition;
@@ -268,6 +269,8 @@ public partial class KikiRicky : Node3D
 		if (seq <= _seq) return;                            // older than what we already have
 		_seq = seq;
 		_targetYaw = r.ReadSingle();
+		_floorSide = r.ReadSingle();
+		if (fight) SetFloor(_floorSide);
 		for (int n = (data.Length - HeaderBytes) / BodyBytes; n > 0; n--)
 		{
 			int id = r.ReadInt32();
