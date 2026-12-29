@@ -219,7 +219,7 @@ public partial class KikiRicky : Node3D
 			if ((!host || id == _held) && id != _placing && _targets.TryGetValue(id, out var target))
 				rb.GlobalTransform = rb.GlobalTransform.InterpolateWith(target, weight);
 		}
-		if (fight) UpdateFight(host);
+		if (fight) UpdateFight(host, (float)delta);
 		if (host && _tick % SendEvery == 0) SendBodies();
 	}
 
