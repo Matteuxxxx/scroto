@@ -168,6 +168,7 @@ public partial class KikiRicky : Node3D
 		UpdateSlide(host, weight);
 		if (_nextMove) StartNextMove();
 		if (_placing >= 0) UpdatePlacing((float)delta);
+		if (host) HoldTower();
 		if (host) WakeHitModels((float)delta);
 		foreach (var (id, rb) in _bodies)
 		{
@@ -444,9 +445,11 @@ public partial class KikiRicky : Node3D
 			if (steps == 0 || !_modelIds.TryGetValue((me, slot), out int id)) continue;
 			if (!_bodies.TryGetValue(id, out var rb)) continue;
 
+			if (TowerHolder() == (me, slot)) { AskClimb(slot, steps); continue; } // already on the tower: wins
+
 			int from = LayerOf(rb);
 			int to = Math.Min(from + steps, _layers.Count - 1);
-			if (to <= from) continue;                        // already at the top
+			if (to <= from) { AskClimb(slot, steps); continue; } // on the last layer: goes on the tower
 
 			_placing = id;
 			_placingSlot = slot;
@@ -668,6 +671,7 @@ public partial class KikiRicky : Node3D
 		ulong aimer = here && _steam.GetOf(CurrentPlayer, "slide") == TurnKey ? CurrentPlayer : 0;
 		if (aimer != _steam.Aimer()) _steam.SetAimer(aimer);
 
+		if (here) RunTower(present);                      // before the end of the turn, or it could be missed
 		if (here && _steam.GetOf(CurrentPlayer, "turn_done") != TurnKey) return;
 		for (int i = 1; i <= _order.Length; i++)           // next in the row, skipping who left
 		{
@@ -698,6 +702,8 @@ public partial class KikiRicky : Node3D
 		if (!_loaded) return;
 		ReadFight();
 		if (!_fightOver) return;                          // the fight decides the turn order
+		ReadTower();
+		if (_gameOver) return;
 		ReadTurn();
 		if (_steam.IsHost() && _turn >= 0) RunTurn();
 	}

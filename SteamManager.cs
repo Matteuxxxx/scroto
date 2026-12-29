@@ -392,8 +392,21 @@ public partial class SteamManager : Node
 	{
 		// one shared random number per match, set before "state" so everyone has it in time
 		SteamMatchmaking.SetLobbyData(_lobbyId, "seed", System.Random.Shared.Next().ToString());
+		SetLobby("double_wins", MostWant("vote_double") ? "1" : "0"); // the vote is closed
 		SteamMatchmaking.SetLobbyData(_lobbyId, "state", "loading");
 	}
+
+	// How many players voted yes ("1") on their personal note
+	public int Votes(string key)
+	{
+		int yes = 0;
+		foreach (ulong id in AllMembers())
+			if (GetOf(id, key) == "1") yes++;
+		return yes;
+	}
+
+	// More than half. A tie counts as no
+	public bool MostWant(string key) => Votes(key) * 2 > AllMembers().Count;
 
 	// Same value on every client
 	public int MatchSeed() =>
