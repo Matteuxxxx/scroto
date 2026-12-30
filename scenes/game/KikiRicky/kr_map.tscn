@@ -117,5 +117,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.48846775, -3)
 [node name="FightScenario" parent="." index="23" unique_id=1332553535 instance=ExtResource("4_6dj6b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85031, 31.288795, 8.613361)
 
+[node name="CanvasLayer" type="CanvasLayer" parent="." index="24" unique_id=1763565489]
+
+[node name="keylab" type="Label" parent="CanvasLayer" index="0" unique_id=66967200]
+offset_left = 548.0
+offset_top = 651.0
+offset_right = 700.0
+offset_bottom = 674.0
+text = "spazip per piazzarw"
+
 [editable path="AnimatableBody3D/KR_tp"]
 [editable path="FightScenario"]

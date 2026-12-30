@@ -79,6 +79,9 @@ public partial class KikiRicky : Node3D
 		_steam.PlaceReceived += OnPlaceReceived;
 		_steam.MoveReceived += OnMoveReceived;
 
+		GetNode<Label>("CanvasLayer/keylab").Text = "";
+	
+
 		foreach (var n in GetTree().GetNodesInGroup("layer")) _layers.Add(((Marker3D)n).GlobalPosition);
 		_layers.Sort((a, b) => a.Y.CompareTo(b.Y));
 		if (_layers.Count == 0) GD.PrintErr("no marker in group layer");
@@ -120,6 +123,7 @@ public partial class KikiRicky : Node3D
 		var cam = fight && !_fighting ? GetNode<Camera3D>("FightScenario/SpectCam")
 			: placing || _fighting ? _placeCam : _aiming ? _slideCam : _mainCam;
 		cam.MakeCurrent();
+		GetNode<Label>("CanvasLayer/keylab").Text = placing ? "premi spazip per piazzarw" : _aiming ? "premi E per lanciarw l'uovp" : "";
 		session.CaptureMouse = fight ? _fighting : _aiming || placing;
 		GetNode<SettingsManager>("/root/SettingsManager").UpdateMouse();
 	}
@@ -440,6 +444,7 @@ public partial class KikiRicky : Node3D
 		ulong me = SteamUser.GetSteamID().m_SteamID;
 		for (int slot = 0; slot < _steps.Length; slot++)
 		{
+			
 			int steps = _steps[slot];
 			_steps[slot] = 0;
 			if (steps == 0 || !_modelIds.TryGetValue((me, slot), out int id)) continue;
