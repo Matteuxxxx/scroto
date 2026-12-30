@@ -99,7 +99,7 @@ public partial class KikiRicky
 
 	private void FinishFight(List<ulong> present)
 	{
-		if (_fightOver) { GD.Print("duel over"); return; }
+		
 		var order = new List<ulong>();
 		foreach (ulong player in _moves.Keys)
 			if (!_fallen.Contains(player)) order.Add(player); // the winner
@@ -107,7 +107,14 @@ public partial class KikiRicky
 		foreach (ulong player in present)
 			if (!order.Contains(player)) order.Add(player); // had no fighter
 		order.RemoveAll(player => !present.Contains(player)); // left the game
-
+		
+		if (_fightOver)
+		{
+			int slot = _fightSlot[order[0]];
+			_steam.SetLobby("tower", $"{_steam.MatchSeed()}|{order[0]}|{slot}");
+			_steam.SetLobby("duel_end", $"{_lastDuel}");
+			return;
+		}
 		PublishTurn(0, order.ToArray());
 		_steam.SetLobby("fight", FightKey("end"));
 	}

@@ -45,6 +45,7 @@ public partial class KikiRicky
 	
 	private void ReadDuel()
 	{
+		if (fight && _steam.GetLobby("duel_end") == _lastDuel) EndDuel();
 		string[] parts = _steam.GetLobby("duel").Split('|');
 		if (parts.Length != 6 || parts[0] != _steam.MatchSeed().ToString() || _steam.GetLobby("duel") == _lastDuel) return;
 		_lastDuel = _steam.GetLobby("duel");
@@ -72,6 +73,23 @@ public partial class KikiRicky
 		SetAiming(false);
 	}
 
+	private void EndDuel()
+	{
+		fight = _fighting = false;
+		foreach(ulong player in _fightSlot.Keys)
+		{
+			//Fighter(player);
+			if (Fighter(player) is not RigidBody3D rb) continue;
+			rb.CanSleep = true;                           // WakeHitModels turns sleeping bodies into statues
+			rb.AxisLockAngularX = rb.AxisLockAngularZ = false; // slides without toppling
+			rb.PhysicsMaterialOverride.Friction = 1f;
+			rb.CollisionLayer = rb.CollisionMask = 1;
+			_active.Remove(_modelIds[(player, _fightSlot[player])]); 
+			
+		}
+		SetAiming(false);
+		if (IsMyTurn) _nextMove = true;
+	}
 	// Moves a player's fighter from the pyramid to the arena
 	private void PlaceFighter(ulong owner, Marker3D marker)
 	{

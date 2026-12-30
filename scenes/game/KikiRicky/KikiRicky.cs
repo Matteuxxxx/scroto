@@ -417,10 +417,14 @@ public partial class KikiRicky : Node3D
 		GD.Print(Dice2.ToString());
 		CanLaunch = Dice2 >= 4;
 
+		//Array.Clear(_steps);
+		//_steps[Dice1 - 1]++;
+		//if (Dice2 <= 3) _steps[Dice2 - 1]++;
+		//GD.Print(string.Join(",", _steps));	
+		// TEST ONLY: remove before committing
 		Array.Clear(_steps);
-		_steps[Dice1 - 1]++;
-		if (Dice2 <= 3) _steps[Dice2 - 1]++;
-		GD.Print(string.Join(",", _steps));			
+		_steps[0] = 5;
+		CanLaunch = false;		
 	}
 
 	private void OnMyTurnEnd()
