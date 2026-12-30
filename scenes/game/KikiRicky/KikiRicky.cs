@@ -692,8 +692,11 @@ public partial class KikiRicky : Node3D
 	
 	public void SpawnEgg(string glbPath)
 	{
-		var model = ModelUtils.Load(glbPath);
-		if (model == null) { GD.PrintErr("glb load failed: " + glbPath); return; }
+		//var model = ModelUtils.Load(glbPath);
+		//if (model == null) { GD.PrintErr("glb load failed: " + glbPath); return; }
+		var scene = GD.Load<PackedScene>(glbPath);
+		if (scene == null) { GD.PrintErr("glb load failed: " + glbPath); return; }
+		var model = scene.Instantiate<Node3D>();
 		var marker = GetTree().GetFirstNodeInGroup("objspawn") as Marker3D;
 		SpawnBody(EggId, model, 0f, marker.GlobalPosition, null); // must fit in the tower
 	}
