@@ -17,6 +17,7 @@ public partial class KikiRicky
 	private float _floorSide = 16f;
 	private struct Move { public int Seq; public int Tick; public Vector2 Dir; public float Yaw; }
 	private readonly Dictionary<ulong, Move> _moves = new(); // host: last wish of every player
+	private readonly Dictionary<ulong, int> _fightSlot = new(); // which model each player is fighting with
 	private int _moveSeq;                            // sent packets
 	private bool _fighting;                          // my model is still in the arena
 
@@ -50,6 +51,10 @@ public partial class KikiRicky
 		_nextMove = false;
 		CloseDice();
 		Release();
+		foreach (ulong id in _steam.AllMembers())
+		{
+			_fightSlot[id] = 0;
+		}
 		fight = true;
 		ClearBodies();
 		SpawnPlayerModels();
@@ -119,7 +124,7 @@ public partial class KikiRicky
 			rb.CanSleep = false;                           // WakeHitModels turns sleeping bodies into statues
 			rb.AxisLockAngularX = rb.AxisLockAngularZ = true; // slides without toppling
 			rb.PhysicsMaterialOverride.Friction = 0f;      // DriveFighters does the braking
-			_active.Add(_modelIds[(player, 0)]);
+			_active.Add(_modelIds[(player, _fightSlot[player])]);
 
 			// everyone starts looking at the center
 			Vector3 inward = center - rb.GlobalPosition;
@@ -142,7 +147,9 @@ public partial class KikiRicky
 	}
 
 	private RigidBody3D Fighter(ulong player) =>
-		_modelIds.TryGetValue((player, 0), out int id) && _bodies.TryGetValue(id, out var rb) ? rb : null;
+		_fightSlot.TryGetValue(player, out int slot)
+		&& _modelIds.TryGetValue((player, slot), out int id)
+		&& _bodies.TryGetValue(id, out var rb) ? rb : null;
 
 	private RigidBody3D MyFighter => Fighter(SteamUser.GetSteamID().m_SteamID);
 

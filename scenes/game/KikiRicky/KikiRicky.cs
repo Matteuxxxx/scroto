@@ -708,6 +708,7 @@ public partial class KikiRicky : Node3D
 		ReadFight();
 		if (!_fightOver) return;                          // the fight decides the turn order
 		ReadTower();
+		ReadDuel();
 		if (_gameOver) return;
 		ReadTurn();
 		if (_steam.IsHost() && _turn >= 0) RunTurn();

@@ -10,6 +10,7 @@ public partial class KikiRicky
 	private (ulong owner, int slot) _towerModel;     // host: the model the height below belongs to
 	private float _towerFeet;                        // host: its height above the marker
 	private bool _gameOver;
+	private string _lastDuel;
 
 	// ---- Current player ----
 
@@ -40,6 +41,20 @@ public partial class KikiRicky
 		string[] winner = _steam.GetLobby("winner").Split('|');   // seed|owner
 		if (!_gameOver && winner.Length == 2 && winner[0] == _steam.MatchSeed().ToString())
 			ShowWinner(ulong.Parse(winner[1]));
+	}
+	
+	private void ReadDuel()
+	{
+		string[] parts = _steam.GetLobby("duel").Split('|');
+		if (parts.Length != 6 || parts[0] != _steam.MatchSeed().ToString() || _steam.GetLobby("duel") == _lastDuel) return;
+		_lastDuel = _steam.GetLobby("duel");
+		
+		StartDuel((ulong.Parse(parts[2]), int.Parse(parts[3])), (ulong.Parse(parts[4]), int.Parse(parts[5])));
+	}
+	
+	private void StartDuel((ulong owner, int slot) attacker, (ulong owner, int slot) holder)
+	{
+		GD.Print("duel");
 	}
 
 	private void DeleteModel((ulong owner, int slot) model)
@@ -93,7 +108,8 @@ public partial class KikiRicky
 
 			if (holder.owner != 0 && holder.owner != CurrentPlayer && present.Contains(holder.owner))
 			{
-				GD.Print("duel for the tower!");              // TODO: start the duel here
+				GD.Print("duel for the tower!");  
+				_steam.SetLobby("duel", $"{_steam.MatchSeed()}|{_turn}|{CurrentPlayer}|{slot}|{holder.owner}|{holder.slot}");
 				continue;
 			}
 			if (holder.owner != 0) Remove(holder);            // my other model, or one of a player who left
