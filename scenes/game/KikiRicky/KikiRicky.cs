@@ -710,6 +710,7 @@ public partial class KikiRicky : Node3D
 		ReadTower();
 		ReadDuel();
 		if (_gameOver) return;
+		if (fight) return;
 		ReadTurn();
 		if (_steam.IsHost() && _turn >= 0) RunTurn();
 	}

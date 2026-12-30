@@ -55,6 +55,31 @@ public partial class KikiRicky
 	private void StartDuel((ulong owner, int slot) attacker, (ulong owner, int slot) holder)
 	{
 		GD.Print("duel");
+		StopPlacing();
+		_nextMove = false;
+		CloseDice();
+		fight = true;
+		_fightSlot.Clear();
+		_fightSlot[attacker.owner] = attacker.slot;
+		_fightSlot[holder.owner] = holder.slot;
+
+		var markers = GetTree().GetNodesInGroup("fightspawn");
+		PlaceFighter(attacker.owner, (Marker3D)markers[0]);
+		PlaceFighter(holder.owner, (Marker3D)markers[1]);
+		
+		_floorSide = 16f;
+		StartFight();
+		SetAiming(false);
+	}
+
+	// Moves a player's fighter from the pyramid to the arena
+	private void PlaceFighter(ulong owner, Marker3D marker)
+	{
+		var rb = Fighter(owner);
+		if (rb == null) return;
+		rb.CollisionLayer = rb.CollisionMask = 1;         // the one on the tower had none
+		rb.GlobalTransform = new Transform3D(Basis.Identity, marker.GlobalPosition); // upright
+		_targets.Remove(_modelIds[(owner, _fightSlot[owner])]); // forget its old place on the pyramid
 	}
 
 	private void DeleteModel((ulong owner, int slot) model)
@@ -110,7 +135,7 @@ public partial class KikiRicky
 			{
 				GD.Print("duel for the tower!");  
 				_steam.SetLobby("duel", $"{_steam.MatchSeed()}|{_turn}|{CurrentPlayer}|{slot}|{holder.owner}|{holder.slot}");
-				continue;
+				return;
 			}
 			if (holder.owner != 0) Remove(holder);            // my other model, or one of a player who left
 			_steam.SetLobby("tower", $"{_steam.MatchSeed()}|{CurrentPlayer}|{slot}");
@@ -137,6 +162,7 @@ public partial class KikiRicky
 	// Every physics tick: keeps the model on top while the tower turns. No physics, so it can't fall
 	private void HoldTower()
 	{
+		if (fight) return;
 		var model = TowerHolder();
 		if (model.owner == 0 || !_modelIds.TryGetValue(model, out int id) || !_bodies.TryGetValue(id, out var rb)) return;
 

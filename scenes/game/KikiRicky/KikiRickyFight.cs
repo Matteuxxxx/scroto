@@ -99,6 +99,7 @@ public partial class KikiRicky
 
 	private void FinishFight(List<ulong> present)
 	{
+		if (_fightOver) { GD.Print("duel over"); return; }
 		var order = new List<ulong>();
 		foreach (ulong player in _moves.Keys)
 			if (!_fallen.Contains(player)) order.Add(player); // the winner
