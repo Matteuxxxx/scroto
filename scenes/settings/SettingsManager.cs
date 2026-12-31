@@ -10,7 +10,7 @@ public partial class SettingsManager : Node
 	
 	//-------DA CAMNIARE----!!!1!!
 	//--AAAA--
-	bool debug = true;
+	bool debug = false;
 	//--AAAAAA-
 	//.---aaaaaaa
 	

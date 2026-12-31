@@ -5,7 +5,7 @@ public partial class Player : CharacterBody3D
 {
 	[Export] public float Speed = 5f;
 	[Export] public float Sens = 0.003f;
-	public bool IsLocal = true;   // later: false for remote players
+	public bool IsLocal = true;   
 	public ulong SteamId;
 	private Node3D _model;
 	private StaticBody3D body;

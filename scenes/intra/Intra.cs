@@ -118,7 +118,7 @@ public partial class Intra : Node2D
 		}
 	}
 
-	private void OnCapsPressed()
+	private void OnCapsPressed() //da sistemare
 	{
 		if (Model >= 3) return;
 		
@@ -139,9 +139,9 @@ public partial class Intra : Node2D
 
 		GetNode<Node3D>("SubViewportContainer/SubViewport/Node3D").AddChild(body);
 		ApplyRot();
-		session.ModelPaths[slot] = "res://data/models/capsule.glb";
-		GD.Print(session.ModelPaths[slot]);
-		Model++;
+		//session.ModelPaths[slot] = "res://data/models/capsule.glb";
+		//GD.Print(session.ModelPaths[slot]);
+		//Model++;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
