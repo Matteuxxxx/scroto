@@ -73,3 +73,20 @@ offset_bottom = 62.0
 text = "indeitro"
 label_settings = SubResource("LabelSettings_gtmlm")
 horizontal_alignment = 1
+
+[node name="Back2" type="TextureButton" parent="." unique_id=567269038]
+offset_left = 38.0
+offset_top = 470.0
+offset_right = 416.0
+offset_bottom = 564.0
+texture_normal = ExtResource("4_rlpqi")
+
+[node name="Usr" type="Label" parent="Back2" unique_id=284003938]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 23.0
+offset_right = 313.0
+offset_bottom = 62.0
+text = "suggerisic o di robe che non vanno"
+label_settings = SubResource("LabelSettings_gtmlm")
+horizontal_alignment = 1
