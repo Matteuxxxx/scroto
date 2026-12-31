@@ -120,6 +120,9 @@ public partial class Intra : Node2D
 
 	private void OnCapsPressed()
 	{
+		if (Model >= 3) return;
+		
+		int slot = Model;
 		body?.QueueFree();
 		ready = true;
 		body = new StaticBody3D();
@@ -136,6 +139,9 @@ public partial class Intra : Node2D
 
 		GetNode<Node3D>("SubViewportContainer/SubViewport/Node3D").AddChild(body);
 		ApplyRot();
+		session.ModelPaths[slot] = "res://data/models/capsule.glb";
+		GD.Print(session.ModelPaths[slot]);
+		Model++;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://dascix4ukbw0x"]
+
+[ext_resource type="Script" uid="uid://dcotl45ld2tsg" path="res://scenes/startmenu/Todo.cs" id="1_gcdjk"]
+[ext_resource type="Texture2D" uid="uid://b3k0eneihvyft" path="res://data/textures/menubackgorund.jpg" id="2_rlpqi"]
+[ext_resource type="FontFile" uid="uid://krpnkmew41n" path="res://data/fonts/429-font.otf" id="3_gtmlm"]
+[ext_resource type="Texture2D" uid="uid://btvqmp1lq2ppe" path="res://data/textures/button.png" id="4_rlpqi"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_biwg5"]
+font = ExtResource("3_gtmlm")
+font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_gtmlm"]
+font = ExtResource("3_gtmlm")
+font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[node name="TODO" type="Node2D" unique_id=820600244]
+script = ExtResource("1_gcdjk")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1371375134]
+offset_right = 1279.0
+offset_bottom = 712.0
+texture = ExtResource("2_rlpqi")
+expand_mode = 2
+
+[node name="Usr" type="Label" parent="." unique_id=1322322834]
+anchors_preset = -1
+anchor_left = 0.071428575
+anchor_top = -6.6595745
+anchor_right = 0.071428575
+anchor_bottom = -6.6595745
+offset_left = 28.0
+offset_top = 35.0
+offset_right = 264.0
+offset_bottom = 74.0
+text = "Cose che verranno aggiuntw (sperp)"
+label_settings = SubResource("LabelSettings_biwg5")
+horizontal_alignment = 1
+
+[node name="Usr2" type="Label" parent="." unique_id=1439593233]
+anchors_preset = -1
+anchor_left = 0.071428575
+anchor_top = -6.6595745
+anchor_right = 0.071428575
+anchor_bottom = -6.6595745
+offset_left = 25.0
+offset_top = 85.0
+offset_right = 642.0
+offset_bottom = 339.0
+text = "- coso strano va beh si è capito cosa
+- capsula che funziona davvero
+- suoni
+- animazioni
+- stats
+-impostazioni che funzionano"
+label_settings = SubResource("LabelSettings_biwg5")
+horizontal_alignment = 1
+
+[node name="Back" type="TextureButton" parent="." unique_id=1500448566]
+offset_left = 890.0
+offset_top = 590.0
+offset_right = 1268.0
+offset_bottom = 684.0
+texture_normal = ExtResource("4_rlpqi")
+
+[node name="Usr" type="Label" parent="Back" unique_id=806111194]
+layout_mode = 0
+offset_left = 77.0
+offset_top = 23.0
+offset_right = 313.0
+offset_bottom = 62.0
+text = "indeitro"
+label_settings = SubResource("LabelSettings_gtmlm")
+horizontal_alignment = 1
