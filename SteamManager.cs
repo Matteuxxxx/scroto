@@ -605,14 +605,7 @@ public partial class SteamManager : Node
 
 	public override void _UnhandledInput(InputEvent e)
 	{
-		//if (e is InputEventKey { Pressed: true, Keycode: Key.H }) HostLobby();
-		//if (e is InputEventKey { Pressed: true, Keycode: Key.J })
-		//	JoinLobby(ulong.Parse(DisplayServer.ClipboardGet()));
-		if (e is InputEventKey { Pressed: true, Keycode: Key.T })
-			SendChat("hello from " + SteamFriends.GetPersonaName());
 		if (e.IsActionPressed("ui_cancel")) GetTree().Quit();
-		if (e is InputEventKey { Pressed: true, Keycode: Key.G })
-			GetTree().ChangeSceneToFile("res://scenes/test/testscene.tscn");
 		if (e is InputEventKey { Pressed: true, Keycode: Key.Tab })
 			GetNode<SettingsManager>("/root/SettingsManager").Toggle();
 	}

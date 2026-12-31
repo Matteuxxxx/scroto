@@ -110,7 +110,10 @@ public partial class KikiRicky
 		
 		if (_fightOver)
 		{
+			if (_steam.GetLobby("duel_end") == _lastDuel) return; // already decided, EndDuel is about to run
 			int slot = _fightSlot[order[0]];
+			foreach (var (player, loserSlot) in _fightSlot)
+				if (player != order[0]) Remove((player, loserSlot)); // the loser is deleted
 			_steam.SetLobby("tower", $"{_steam.MatchSeed()}|{order[0]}|{slot}");
 			_steam.SetLobby("duel_end", $"{_lastDuel}");
 			return;

@@ -33,6 +33,9 @@ public partial class KikiRicky : Node3D
 	// Turns: the host decides, everyone reads the same order and turn number
 	private ulong[] _order = Array.Empty<ulong>();
 	private int _turn = -1;                          // keeps growing, the order loops
+	private const ulong EggTimeout = 10000;          // milliseconds after the launch, then the turn ends anyway
+	private int _eggTurn = -1;                       // turn of the last launch: one egg per turn
+	private ulong _eggTime;                          // when it was launched
 	private ulong CurrentPlayer => _turn < 0 ? 0 : _order[_turn % _order.Length];
 	private bool IsMyTurn => _turn >= 0 && CurrentPlayer == SteamUser.GetSteamID().m_SteamID;
 	private string TurnKey => _steam.MatchSeed() + ":" + _turn; // unique, so old requests never count
@@ -104,7 +107,6 @@ public partial class KikiRicky : Node3D
 		_steam.SlideReceived -= OnSlideReceived;
 		_steam.PlaceReceived -= OnPlaceReceived;
 		_steam.MoveReceived -= OnMoveReceived;
-		Engine.TimeScale = 1;
 		session.CaptureMouse = false;
 	}
 	
@@ -123,7 +125,7 @@ public partial class KikiRicky : Node3D
 		var cam = fight && !_fighting ? GetNode<Camera3D>("FightScenario/SpectCam")
 			: placing || _fighting ? _placeCam : _aiming ? _slideCam : _mainCam;
 		cam.MakeCurrent();
-		GetNode<Label>("CanvasLayer/keylab").Text = placing ? "premi spazip per piazzarw" : _aiming ? "premi E per lanciarw l'uovp" : "";
+		GetNode<Label>("CanvasLayer/keylab").Text = placing ? "premi spazip per piazzarw" : _aiming && _eggTurn != _turn ? "premi E per lanciarw l'uovp" : "";
 		session.CaptureMouse = fight ? _fighting : _aiming || placing;
 		GetNode<SettingsManager>("/root/SettingsManager").UpdateMouse();
 	}
@@ -142,13 +144,10 @@ public partial class KikiRicky : Node3D
 		}
 		if (_placing >= 0 && e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Space }) _confirm = true;
 
-		// debug only, during your turn: L = slide on/off, N = end turn, M = slow motion, E = egg
+		// during your turn: E = launch the egg
 		if (IsMyTurn && e is InputEventKey { Pressed: true, Echo: false } k)
 		{
-			if (k.Keycode == Key.L && _placing < 0) UseSlide(!_aiming);
-			if (k.Keycode == Key.N) EndMyTurn();
-			if (k.Keycode == Key.M) Engine.TimeScale = Engine.TimeScale < 1 ? 1 : 0.1; // slow motion
-			if (k.Keycode == Key.E) SpawnEgg("res://data/models/KR_eg.glb");
+			if (k.Keycode == Key.E && _aiming) _steam.SetMine("launch", TurnKey); // everyone spawns it in ReadEgg
 		}
 	}
 
@@ -252,7 +251,6 @@ public partial class KikiRicky : Node3D
 	public void StartGame()
 	{
 		session.InGame= true;
-		//SpawnEgg("res://data/models/KR_eg.glb"); // debug only
 		Prepare();
 	}
 	
@@ -406,7 +404,8 @@ public partial class KikiRicky : Node3D
 	// All the models that had to climb are in place
 	private void OnMovesDone()
 	{
-		if (CanLaunch) UseSlide(true);
+		if (CanLaunch) UseSlide(true);                    // the host ends the turn after the launch
+		else EndMyTurn();
 	}
 	
 	private void DiceRoll()
@@ -421,10 +420,6 @@ public partial class KikiRicky : Node3D
 		_steps[Dice1 - 1]++;
 		if (Dice2 <= 3) _steps[Dice2 - 1]++;
 		GD.Print(string.Join(",", _steps));	
-		// TEST ONLY: remove before committing
-		//Array.Clear(_steps);
-		//_steps[0] = 5;
-		//CanLaunch = false;		
 	}
 
 	private void OnMyTurnEnd()
@@ -615,7 +610,7 @@ public partial class KikiRicky : Node3D
 	// Host only: holds the model where the player wants it, or drops it there
 	private void OnPlaceReceived(ulong from, byte[] data)
 	{
-		if (_turn < 0 || from != CurrentPlayer || data.Length != PlaceBytes) return;
+		if (fight || _turn < 0 || from != CurrentPlayer || data.Length != PlaceBytes) return;
 		using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(data));
 		int seq = r.ReadInt32();
 		if (seq <= _placeSeen) return;                    // late packet
@@ -680,8 +675,9 @@ public partial class KikiRicky : Node3D
 		ulong aimer = here && _steam.GetOf(CurrentPlayer, "slide") == TurnKey ? CurrentPlayer : 0;
 		if (aimer != _steam.Aimer()) _steam.SetAimer(aimer);
 
-		if (here) RunTower(present);                      // before the end of the turn, or it could be missed
-		if (here && _steam.GetOf(CurrentPlayer, "turn_done") != TurnKey) return;
+		if (here && RunTower(present)) return;            // a duel or a win: the turn can't end now
+		if (here && _held >= 0) return;                   // the final position hasn't arrived yet
+		if (here && _steam.GetOf(CurrentPlayer, "turn_done") != TurnKey && !EggDone()) return;
 		for (int i = 1; i <= _order.Length; i++)           // next in the row, skipping who left
 		{
 			if (!present.Contains(_order[(_turn + i) % _order.Length])) continue;
@@ -690,6 +686,26 @@ public partial class KikiRicky : Node3D
 		}
 	}
 	
+	// Everyone: spawns the egg when the current player launches it, once per turn
+	private void ReadEgg()
+	{
+		if (_turn < 0 || _eggTurn == _turn || _steam.GetOf(CurrentPlayer, "launch") != TurnKey) return;
+		_eggTurn = _turn;
+		_eggTime = Time.GetTicksMsec();
+		SpawnEgg("res://data/models/KR_eg.glb");
+		UpdateView();                                     // hides the launch hint
+	}
+
+	// Host only: the egg was launched this turn, and nothing is moving anymore
+	private bool EggDone()
+	{
+		if (_eggTurn != _turn) return false;
+		if (Time.GetTicksMsec() - _eggTime > EggTimeout) return true;
+		foreach (int id in _active)
+			if (_bodies.TryGetValue(id, out var rb) && !rb.Sleeping) return false;
+		return true;
+	}
+
 	public void SpawnEgg(string glbPath)
 	{
 		//var model = ModelUtils.Load(glbPath);
@@ -719,6 +735,7 @@ public partial class KikiRicky : Node3D
 		if (_gameOver) return;
 		if (fight) return;
 		ReadTurn();
+		ReadEgg();
 		if (_steam.IsHost() && _turn >= 0) RunTurn();
 	}
 }

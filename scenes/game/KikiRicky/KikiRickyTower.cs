@@ -57,6 +57,7 @@ public partial class KikiRicky
 	{
 		GD.Print("duel");
 		StopPlacing();
+		Release();                                        // or the host would wait forever for its final position
 		_nextMove = false;
 		CloseDice();
 		fight = true;
@@ -133,8 +134,8 @@ public partial class KikiRicky
 
 	// ---- Host only ----
 
-	// Carries out the current player's climbs
-	private void RunTower(List<ulong> present)
+	// Carries out the current player's climbs. True = a duel or a win, so the turn must not end now
+	private bool RunTower(List<ulong> present)
 	{
 		for (int slot = 0; slot < _steps.Length; slot++)
 		{
@@ -144,7 +145,7 @@ public partial class KikiRicky
 
 			var model = (CurrentPlayer, slot);
 			var holder = TowerHolder();
-			if (holder == model) { Win(CurrentPlayer); return; } // rolled again while on the tower
+			if (holder == model) { Win(CurrentPlayer); return true; } // rolled again while on the tower
 
 			if (!_modelIds.TryGetValue(model, out int id) || !_bodies.TryGetValue(id, out var rb)) continue;
 			if (LayerOf(rb) != _layers.Count - 1) continue;   // not really on the last layer
@@ -153,14 +154,15 @@ public partial class KikiRicky
 			{
 				GD.Print("duel for the tower!");  
 				_steam.SetLobby("duel", $"{_steam.MatchSeed()}|{_turn}|{CurrentPlayer}|{slot}|{holder.owner}|{holder.slot}");
-				return;
+				return true;
 			}
 			if (holder.owner != 0) Remove(holder);            // my other model, or one of a player who left
 			_steam.SetLobby("tower", $"{_steam.MatchSeed()}|{CurrentPlayer}|{slot}");
 
 			// rolled by both dice: the lobby vote decides
-			if (ask.EndsWith(":2") && _steam.GetLobby("double_wins") == "1") { Win(CurrentPlayer); return; }
+			if (ask.EndsWith(":2") && _steam.GetLobby("double_wins") == "1") { Win(CurrentPlayer); return true; }
 		}
+		return false;
 	}
 
 	private void Remove((ulong owner, int slot) model)
